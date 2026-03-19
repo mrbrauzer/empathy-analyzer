@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Анализ эмпатии</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        /* iOS reset */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-appearance: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #FF6A00 0%, #FFD400 50%, #FF2A2A 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            margin-top: 0;
+            color: #000;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin: 20px 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: #f8f9fa;
+            -webkit-appearance: none;
+            transition: all 0.3s ease;
+        }
+        textarea:focus {
+            border-color: #FF6A00;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,106,0,0.2);
+        }
+
+        /* iOS-style button */
+        .ios-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #FF8C40, #FFB347, #FF6B6B);
+            color: #2C2C2C;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(255, 106, 0, 0.25);
+            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.3px;
+            -webkit-appearance: none;
+            touch-action: manipulation;
+        }
+
+        .ios-button.pulse {
+            animation: gentlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes gentlePulse {
+            0% { transform: scale(1); box-shadow: 0 4px 10px rgba(255, 106, 0, 0.25); }
+            50% { transform: scale(1.02); box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35); }
+            100% { transform: scale(1); box-shadow: 0 4px 10px rgba(255, 106, 0, 0.25); }
+        }
+
+        .ios-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35);
+            background: linear-gradient(135deg, #FF9A4A, #FFC357, #FF7B7B);
+        }
+
+        .ios-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(255, 106, 0, 0.2);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+            border: 1px solid #e0e0e0;
+            animation: resultAppear 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes resultAppear {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            50% { opacity: 0.5; transform: translateY(10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+            animation: contentFadeIn 0.6s ease 0.1s both;
+        }
+        
+        .result-level {
+            font-size: 28px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(255,106,0,0.1), rgba(255,42,42,0.1));
+            border-radius: 50px;
+            display: inline-block;
+        }
+        
+        .score-container {
+            text-align: center;
+            margin: 20px 0;
+            animation: contentFadeIn 0.8s ease 0.2s both;
+        }
+        
+        .score {
+            font-size: 64px;
+            font-weight: 700;
+            margin: 10px 0;
+            line-height: 1;
+            color: #000;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+        
+        .score:hover {
+            transform: scale(1.05);
+            color: #FF6A00;
+        }
+        
+        /* Красивая полоска прогресса */
+        .progress-container {
+            width: 100%;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #FF6A00, #FFD400, #FF2A2A);
+            border-radius: 20px;
+            transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 0 10px rgba(255, 106, 0, 0.5);
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0.3) 0%, 
+                rgba(255,255,255,0.1) 50%,
+                rgba(255,255,255,0.3) 100%);
+            border-radius: 20px;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .progress-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #FF6A00;
+            opacity: 0.5;
+        }
+        
+        .progress-label.active .progress-dot {
+            opacity: 1;
+            box-shadow: 0 0 8px #FF6A00;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255,106,0,0.05), rgba(255,42,42,0.05));
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            animation: contentFadeIn 0.8s ease 0.3s both;
+        }
+
+        .stats:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF6A00;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-value:hover {
+            transform: scale(1.1);
+            color: #FF2A2A;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+            animation: contentFadeIn 0.8s ease 0.4s both;
+        }
+
+        .criterion-card {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid #ccc;
+        }
+
+        .criterion-card.present {
+            border-left-color: #FF6A00;
+            background: linear-gradient(135deg, white, #fff5eb);
+        }
+        .criterion-card.missing {
+            border-left-color: #FF2A2A;
+            opacity: 0.8;
+            background: linear-gradient(135deg, white, #fff0f0);
+        }
+        .criterion-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+        .criterion-card:active {
+            transform: scale(0.98);
+        }
+        .criterion-name {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .criterion-card:hover .criterion-name {
+            color: #FF6A00;
+        }
+        .criterion-status {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+        .criterion-matches {
+            font-size: 12px;
+            color: #FF6A00;
+            border-top: 1px dashed #eee;
+            padding-top: 6px;
+            margin-top: 6px;
+            transition: all 0.3s ease;
+        }
+        .criterion-card:hover .criterion-matches {
+            color: #FF2A2A;
+        }
+
+        @keyframes contentFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Анализ эмпатии</h1>
+        <div class="subtitle">Оценка эмоциональной составляющей ответов поддержки</div>
+        
+        <textarea id="textInput" placeholder="Вставьте текст ответа для анализа..." spellcheck="false" oninput="checkButtonPulse()"></textarea>
+        <button class="ios-button" id="analyzeButton" onclick="analyze()">Проанализировать</button>
+        
+        <div class="result" id="result">
+            <!-- Блок с результатом наверху -->
+            <div class="result-header">
+                <div class="result-level" id="level">Ожидание анализа</div>
+            </div>
+            
+            <div class="score-container">
+                <div class="score" id="score">0%</div>
+                
+                <!-- Красивая полоска прогресса -->
+                <div class="progress-container">
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span class="progress-label" id="progressLabel0">
+                            0%
+                            <span class="progress-dot"></span>
+                        </span>
+                        <span class="progress-label" id="progressLabel25">
+                            25%
+                            <span class="progress-dot"></span>
+                        </span>
+                        <span class="progress-label" id="progressLabel50">
+                            50%
+                            <span class="progress-dot"></span>
+                        </span>
+                        <span class="progress-label" id="progressLabel75">
+                            75%
+                            <span class="progress-dot"></span>
+                        </span>
+                        <span class="progress-label" id="progressLabel100">
+                            100%
+                            <span class="progress-dot"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats" id="stats"></div>
+            
+            <div class="criteria-grid" id="criteriaGrid"></div>
+        </div>
+    </div>
+
+    <script>
+    // iOS touch optimization
+    document.addEventListener('touchstart', function(){}, {passive: true});
+
+    // Управление пульсацией кнопки
+    let pulseTimer;
+    
+    function checkButtonPulse() {
+        const text = document.getElementById("textInput").value;
+        const button = document.getElementById("analyzeButton");
+        
+        if (text.trim().length > 0) {
+            button.classList.remove('pulse');
+            clearTimeout(pulseTimer);
+        } else {
+            clearTimeout(pulseTimer);
+            pulseTimer = setTimeout(() => {
+                if (document.getElementById("textInput").value.trim().length === 0) {
+                    button.classList.add('pulse');
+                }
+            }, 3000);
+        }
+    }
+
+    window.onload = function() {
+        pulseTimer = setTimeout(() => {
+            if (document.getElementById("textInput").value.trim().length === 0) {
+                document.getElementById("analyzeButton").classList.add('pulse');
+            }
+        }, 3000);
+    };
+
+    // Компоненты для полных ответов
+    const FULL_COMPONENTS = {
+        emotional: {
+            name: '🌊 Эмоциональный отклик',
+            patterns: [
+                'жаль', 'мне жаль', 'мне очень жаль', 'сожалею', 'сожалению',
+                'простите', 'извините', 'приношу извинения', 'прошу прощения',
+                'согласна', 'согласен', 'действительно', 'понимаю',
+                'неприятно', 'обидно', 'грустно', 'печально', 'досадно',
+                'столкнулись', 'такая ситуация', 'так вышло',
+                'представляю', 'каково это', 'понимаю ваши чувства',
+                'разделяю', 'сопереживаю', 'сочувствую',
+                'проблема', 'сложность', 'трудность', 'неудобство',
+                'доставили неудобства', 'пришлось столкнуться'
+            ],
+            weight: 30
+        },
+        context: {
+            name: '🔍 Объяснение контекста',
+            patterns: [
+                'дело в том', 'потому что', 'так как', 'поскольку',
+                'причина в', 'связано с', 'обусловлено',
+                'сейчас', 'на данный момент', 'в данный момент',
+                'в настоящее время', 'пока', 'временно',
+                'ждём ответа', 'ожидаем', 'находится в процессе',
+                'в работе', 'на проверке', 'на рассмотрении',
+                'в пути', 'на складе', 'у продавца',
+                'занимает время', 'требует времени', 'нужно время',
+                'процесс занимает', 'займёт некоторое время'
+            ],
+            weight: 20
+        },
+        action: {
+            name: '⚡️ Конкретное действие',
+            patterns: [
+                'сейчас', 'прямо сейчас', 'немедленно', 'уже',
+                'сделаю', 'сделаем', 'предпримем', 'займусь',
+                'проверю', 'проверила', 'проверим', 'уточню',
+                'выясню', 'выясним', 'разберусь', 'разберемся',
+                'посмотрю', 'посмотрим', 'изучим', 'изучили',
+                'расскажу', 'покажу', 'объясню', 'напишу',
+                'позвоню', 'свяжусь', 'сообщу', 'отправлю',
+                'пришлю', 'предоставлю', 'организую',
+                'попросила ускорить', 'ускорим', 'ускорим процесс',
+                'проконтролирую', 'прослежу', 'проконтролируем',
+                'возьму под контроль', 'личн',
+                'помогу', 'поможем', 'решим', 'решу',
+                'помочь', 'поддержу', 'поддержим',
+                'предложу', 'предложим', 'сделаем всё возможное'
+            ],
+            weight: 25
+        },
+        care: {
+            name: '💫 Забота и поддержка',
+            patterns: [
+                'если что', 'если что-то', 'если будут вопросы',
+                'если не получится', 'если возникнут', 'в случае',
+                'обращайтесь', 'пишите', 'звоните', 'свяжитесь',
+                'всегда на связи', 'буду на связи', 'остаюсь на связи',
+                'всегда готовы', 'всегда рады', 'с удовольствием',
+                'готов помочь', 'готова помочь', 'готовы помочь',
+                'помогу', 'поможем', 'подскажу', 'подскажем',
+                'улучшаем', 'совершенствуем', 'работаем над',
+                'стараемся', 'стремимся', 'делаем всё',
+                'чтобы не повторилось', 'исключить', 'предотвратить',
+                'спасибо', 'благодарю', 'благодарны',
+                'ценим', 'важно для нас',
+                'вам удобнее', 'как вам удобно', 'для вашего удобства',
+                'чтобы не мешали', 'чтобы было комфортно',
+                'будем рады', 'надеемся', 'постараемся',
+                'примем меры', 'сделаем выводы', 'учтём'
+            ],
+            weight: 25
+        }
+    };
+
+    // Маркеры для кратких эмпатичных ответов
+    const SHORT_EMPATHY_MARKERS = [
+        { pattern: 'нам жаль', weight: 30 },
+        { pattern: 'мне жаль', weight: 30 },
+        { pattern: 'сожалеем', weight: 28 },
+        { pattern: 'простите', weight: 25 },
+        { pattern: 'извините', weight: 25 },
+        { pattern: 'негативные чувства', weight: 20 },
+        { pattern: 'дискомфорт', weight: 20 },
+        { pattern: 'неудобства', weight: 18 },
+        { pattern: 'подвели', weight: 25 },
+        { pattern: 'неприятно', weight: 20 },
+        { pattern: 'обидно', weight: 20 },
+        { pattern: 'развивающийся', weight: 10 },
+        { pattern: 'при получении', weight: 10 },
+        { pattern: 'при покупке', weight: 10 },
+        { pattern: 'понимаем', weight: 20 },
+        { pattern: 'понимаю', weight: 20 },
+        { pattern: 'жаль', weight: 25 }
+    ];
+
+    function analyze() {
+        const text = document.getElementById("textInput").value;
+        if (!text.trim()) {
+            alert("Введите текст!");
+            return;
+        }
+
+        document.getElementById("analyzeButton").classList.remove('pulse');
+        clearTimeout(pulseTimer);
+
+        const result = analyzeEmpathy(text);
+        displayResults(result);
+    }
+
+    function analyzeEmpathy(text) {
+        const lowerText = text.toLowerCase();
+        const wordCount = text.split(/\s+/).length;
+        
+        const isShort = wordCount < 15;
+        
+        let totalScore = 0;
+        let components = [];
+        let allMatches = [];
+        
+        if (isShort) {
+            let foundWeight = 0;
+            
+            SHORT_EMPATHY_MARKERS.forEach(marker => {
+                if (lowerText.includes(marker.pattern)) {
+                    foundWeight += marker.weight;
+                    allMatches.push(marker.pattern);
+                }
+            });
+            
+            if (lowerText.includes('жаль') || lowerText.includes('прости') || lowerText.includes('сожале')) {
+                foundWeight += 15;
+            }
+            
+            totalScore = Math.min(70, foundWeight);
+            
+            components = [
+                {
+                    name: '🌊 Краткое сожаление',
+                    present: lowerText.includes('жаль') || lowerText.includes('сожале') || lowerText.includes('прости'),
+                    matches: allMatches.filter(m => m.includes('жаль') || m.includes('сожале') || m.includes('прости')),
+                    count: allMatches.length
+                },
+                {
+                    name: '✨ Признание чувств',
+                    present: lowerText.includes('чувств') || lowerText.includes('дискомфорт') || lowerText.includes('неудобств'),
+                    matches: allMatches.filter(m => m.includes('чувств') || m.includes('дискомфорт') || m.includes('неудобств')),
+                    count: allMatches.length
+                }
+            ];
+            
+        } else {
+            for (let [key, component] of Object.entries(FULL_COMPONENTS)) {
+                let matches = [];
+                
+                component.patterns.forEach(pattern => {
+                    if (lowerText.includes(pattern)) {
+                        matches.push(pattern);
+                        allMatches.push(pattern);
+                    }
+                });
+
+                let uniqueMatches = [...new Set(matches)];
+                let present = uniqueMatches.length > 0;
+                
+                if (present) {
+                    totalScore += component.weight;
+                    
+                    if (uniqueMatches.length >= 3) {
+                        totalScore += 5;
+                    } else if (uniqueMatches.length >= 2) {
+                        totalScore += 2;
+                    }
+                }
+
+                components.push({
+                    name: component.name,
+                    present: present,
+                    matches: uniqueMatches.slice(0, 3),
+                    count: uniqueMatches.length,
+                    weight: component.weight
+                });
+            }
+
+            const presentCount = components.filter(c => c.present).length;
+            if (presentCount === 4) {
+                totalScore += 15;
+            } else if (presentCount === 3) {
+                totalScore += 8;
+            } else if (presentCount === 2) {
+                totalScore += 3;
+            }
+        }
+
+        const harshCommands = (text.match(/\b(должны|обязаны|надо|срочно|немедленно)\b/gi) || []).length;
+        totalScore -= harshCommands * 5;
+
+        totalScore = Math.min(100, Math.max(0, Math.round(totalScore)));
+
+        return {
+            score: totalScore,
+            components: components,
+            isShort: isShort,
+            allMatches: allMatches,
+            wordCount: wordCount,
+            presentCount: components.filter(c => c.present).length
+        };
+    }
+
+    function displayResults(result) {
+        const resultDiv = document.getElementById("result");
+        const levelElement = document.getElementById("level");
+        const scoreElement = document.getElementById("score");
+        const progressFill = document.getElementById("progressFill");
+        const statsDiv = document.getElementById("stats");
+        const criteriaGrid = document.getElementById("criteriaGrid");
+        
+        resultDiv.style.display = "none";
+        criteriaGrid.innerHTML = '';
+        
+        setTimeout(() => {
+            resultDiv.style.display = "block";
+            
+            // Определяем уровень
+            let level = '';
+            if (!result.isShort) {
+                if (result.score >= 85) level = 'Исключительная эмпатия';
+                else if (result.score >= 75) level = 'Высокая эмпатия';
+                else if (result.score >= 60) level = 'Средняя эмпатия';
+                else if (result.score >= 40) level = 'Базовая эмпатия';
+                else level = 'Низкая эмпатия';
+            } else {
+                if (result.score >= 60) level = 'Хорошая краткая форма';
+                else if (result.score >= 40) level = 'Средняя краткая форма';
+                else level = 'Низкая эмпатия';
+            }
+            
+            levelElement.innerText = '✨ ' + level;
+            
+            // Анимация счета и полоски
+            let current = 0;
+            const interval = setInterval(() => {
+                if (current >= result.score) {
+                    clearInterval(interval);
+                    updateProgressLabel(result.score);
+                } else {
+                    current++;
+                    scoreElement.innerText = current + '%';
+                    progressFill.style.width = current + '%';
+                }
+            }, 20);
+
+            // Статистика
+            statsDiv.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${result.wordCount}</div>
+                    <div class="stat-label">слов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${result.presentCount}</div>
+                    <div class="stat-label">компонентов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${result.allMatches.length}</div>
+                    <div class="stat-label">совпадений</div>
+                </div>
+            `;
+
+            // Карточки критериев
+            result.components.forEach((c, index) => {
+                const card = document.createElement('div');
+                card.className = `criterion-card ${c.present ? 'present' : 'missing'}`;
+                
+                let matchesHtml = '';
+                if (c.matches && c.matches.length > 0) {
+                    matchesHtml = `<div class="criterion-matches">${c.matches.slice(0, 2).join(' · ')}</div>`;
+                }
+                
+                card.innerHTML = `
+                    <div class="criterion-name">${c.name}</div>
+                    <div class="criterion-status">${c.present ? '✓ Присутствует' : '○ Отсутствует'}</div>
+                    ${matchesHtml}
+                `;
+                
+                criteriaGrid.appendChild(card);
+            });
+        }, 50);
+    }
+    
+    function updateProgressLabel(score) {
+        // Убираем активный класс у всех меток
+        for (let i = 0; i <= 100; i += 25) {
+            const label = document.getElementById(`progressLabel${i}`);
+            if (label) {
+                label.classList.remove('active');
+            }
+        }
+        
+        // Находим ближайшую метку
+        const thresholds = [0, 25, 50, 75, 100];
+        let activeThreshold = 0;
+        for (let i = thresholds.length - 1; i >= 0; i--) {
+            if (score >= thresholds[i]) {
+                activeThreshold = thresholds[i];
+                break;
+            }
+        }
+        
+        // Подсвечиваем метку
+        const activeLabel = document.getElementById(`progressLabel${activeThreshold}`);
+        if (activeLabel) {
+            activeLabel.classList.add('active');
+        }
+    }
+    </script>
+</body>
+</html>
